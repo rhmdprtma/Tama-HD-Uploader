@@ -1,5 +1,4 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { toBlobURL } from '@ffmpeg/util';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -125,7 +124,6 @@ function setProgress(p, label) {
 
 async function loadEncoder() {
   if (loaded) return;
-  // FIX: pasang listener progress SEBELUM load, biar gak nyangkut 0%
   if (!progressListenerAttached) {
     ffmpeg.on('progress', ({ progress }) => {
       const p = Math.max(0, Math.min(1, progress || 0));
@@ -134,12 +132,30 @@ async function loadEncoder() {
     progressListenerAttached = true;
   }
   setProgress(0.02, 'Mengunduh encoder video…');
-  const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
-  await ffmpeg.load({
-    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm')
-  });
-  loaded = true;
+
+  // FIX: Jangan pake toBlobURL, Safari sering nolak. Pake URL langsung.
+  // Coba jsDelivr dulu, kalo gagal otomatis pindah ke unpkg
+  const bases = [
+    'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd',
+    'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd'
+  ];
+
+  let lastError = null;
+  for (const base of bases) {
+    try {
+      await ffmpeg.load({
+        coreURL: `${base}/ffmpeg-core.js`,
+        wasmURL: `${base}/ffmpeg-core.wasm`
+      });
+      loaded = true;
+      return;
+    } catch (e) {
+      console.warn('Gagal load dari', base, e);
+      lastError = e;
+      loaded = false;
+    }
+  }
+  throw lastError || new Error('Gagal mengunduh encoder. Cek internet / VPN.');
 }
 
 exportBtn.addEventListener('click', async () => {
@@ -162,7 +178,6 @@ exportBtn.addEventListener('click', async () => {
     const quality = $('quality').value;
     const crf = quality === 'max' ? '14' : quality === 'balanced' ? '19' : '16';
 
-    // FIX: mode source jangan dipaksa 1080, biar gak ke-crop / gepeng
     const dimensions = resolution === '4k' ? '2160:3840' : '1080:1920';
     const filters = [];
     if (resolution === 'source') {
