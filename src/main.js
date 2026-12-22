@@ -1,4 +1,5 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { toBlobURL } from '@ffmpeg/util';
 import './style.css';
 
 const app = document.querySelector('#app');
@@ -56,7 +57,7 @@ app.innerHTML = `
       <div class="how"><b>3</b><span><strong>Aktifkan kualitas tinggi</strong><small>Jika tersedia, buka More options dan aktifkan Allow high-quality uploads.</small></span></div>
       <a class="tiktok-link" href="https://www.tiktok.com/upload" target="_blank" rel="noreferrer">BUKA TIKTOK UPLOAD ↗</a>
     </section>
-    <footer><span>TAMA HD STUDIO</span><span>v1.1.5 · WEB EDITION</span></footer>
+    <footer><span>TAMA HD STUDIO</span><span>v1.1.6 · WEB EDITION</span></footer>
   </main>
 `;
 
@@ -129,14 +130,22 @@ async function loadEncoder() {
     progressListenerAttached = true;
   }
   setProgress(0.02, 'Mengunduh encoder video…');
+
+  // FIX FINAL: core-st + toBlobURL
+  // core-st = biar jalan di iPhone tanpa SharedArrayBuffer
+  // toBlobURL = biar gak ke-block CORS Safari
   const bases = [
     'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.12.10/dist/umd',
     'https://unpkg.com/@ffmpeg/core-st@0.12.10/dist/umd'
   ];
+
   let lastError = null;
   for (const base of bases) {
     try {
-      await ffmpeg.load({ coreURL: `${base}/ffmpeg-core.js`, wasmURL: `${base}/ffmpeg-core.wasm` });
+      await ffmpeg.load({
+        coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
+        wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm')
+      });
       loaded = true;
       return;
     } catch (e) {
