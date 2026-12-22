@@ -56,7 +56,7 @@ app.innerHTML = `
       <div class="how"><b>3</b><span><strong>Aktifkan kualitas tinggi</strong><small>Jika tersedia, buka More options dan aktifkan Allow high-quality uploads.</small></span></div>
       <a class="tiktok-link" href="https://www.tiktok.com/upload" target="_blank" rel="noreferrer">BUKA TIKTOK UPLOAD ↗</a>
     </section>
-    <footer><span>TAMA HD STUDIO</span><span>v1.1.3 · WEB EDITION</span></footer>
+    <footer><span>TAMA HD STUDIO</span><span>v1.1.4 · WEB EDITION</span></footer>
   </main>
 `;
 
@@ -133,11 +133,11 @@ async function loadEncoder() {
   }
   setProgress(0.02, 'Mengunduh encoder video…');
 
-  // FIX: Jangan pake toBlobURL, Safari sering nolak. Pake URL langsung.
-  // Coba jsDelivr dulu, kalo gagal otomatis pindah ke unpkg
+  // FIX FINAL: pake core-st (single thread) biar jalan di iPhone + GitHub Pages
+  // core biasa butuh SharedArrayBuffer, makanya selalu gagal import di Safari
   const bases = [
-    'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd',
-    'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd'
+    'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.12.10/dist/umd',
+    'https://unpkg.com/@ffmpeg/core-st@0.12.10/dist/umd'
   ];
 
   let lastError = null;
