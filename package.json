@@ -1,18 +1,18 @@
 {
   "name": "tama-hd-uploader",
   "private": true,
-  "version": "1.1.3",
+  "version": "1.1.5",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@ffmpeg/ffmpeg": "0.12.15",
-    "@ffmpeg/util": "0.12.2"
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2"
   },
   "devDependencies": {
-    "vite": "6.4.1"
+    "vite": "^5.4.0"
   }
 }
