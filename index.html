@@ -10,31 +10,18 @@
       #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; background:#0b0b0f; color:#fff; z-index:9999; }
       #loading b { letter-spacing:2px; font-size:20px; }
       #loading span { color:#888; font-size:13px; }
-      #loading .err { color:#ff6b6b; font-size:13px; max-width:300px; text-align:center; display:none; }
     </style>
   </head>
   <body>
     <div id="app"></div>
-    <div id="loading">
-      <b>TAMA HD STUDIO</b>
-      <span id="loadingText">Memuat aplikasi...</span>
-      <div class="err" id="loadingErr">Gagal load. Coba refresh / cek GitHub Actions masih merah atau tidak.</div>
-    </div>
+    <div id="loading"><b>TAMA HD STUDIO</b><span>Memuat aplikasi...</span></div>
     <script>
-      setTimeout(() => {
-        const app = document.getElementById('app');
-        if (app && app.innerHTML.trim() === '') {
-          document.getElementById('loadingText').textContent = 'Gagal memuat. Cek GitHub Actions.';
-          document.getElementById('loadingErr').style.display = 'block';
-        }
-      }, 8000);
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
       }
       if ('caches' in window) {
         caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
       }
-      // Sembunyikan loading begitu app ke-render
       const obs = new MutationObserver(() => {
         const app = document.getElementById('app');
         if (app && app.innerHTML.trim() !== '') {
