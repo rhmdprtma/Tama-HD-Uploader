@@ -56,7 +56,7 @@ app.innerHTML = `
       <div class="how"><b>3</b><span><strong>Aktifkan kualitas tinggi</strong><small>Jika tersedia, buka More options dan aktifkan Allow high-quality uploads.</small></span></div>
       <a class="tiktok-link" href="https://www.tiktok.com/upload" target="_blank" rel="noreferrer">BUKA TIKTOK UPLOAD ↗</a>
     </section>
-    <footer><span>TAMA HD STUDIO</span><span>v1.1.4 · WEB EDITION</span></footer>
+    <footer><span>TAMA HD STUDIO</span><span>v1.1.5 · WEB EDITION</span></footer>
   </main>
 `;
 
@@ -73,7 +73,6 @@ let progressListenerAttached = false;
 
 const fmtBytes = (n) => n < 1024 ** 2 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`;
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-
 function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function showFile(file) {
@@ -102,14 +101,12 @@ input.addEventListener('change', e => showFile(e.target.files[0]));
 const dropzone = $('dropzone');
 const resolutionSelect = $('resolution');
 const qualityTag = $('qualityTag');
-
 function updateQualityTag() {
   const labels = { '4k': '4K EXPORT', '1080': 'FULL HD READY', source: 'SOURCE SIZE' };
   qualityTag.textContent = labels[resolutionSelect.value] || 'READY';
 }
 resolutionSelect.addEventListener('change', updateQualityTag);
 updateQualityTag();
-
 ['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragging'); }));
 ['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragging'); }));
 dropzone.addEventListener('drop', e => showFile(e.dataTransfer.files[0]));
@@ -132,21 +129,14 @@ async function loadEncoder() {
     progressListenerAttached = true;
   }
   setProgress(0.02, 'Mengunduh encoder video…');
-
-  // FIX FINAL: pake core-st (single thread) biar jalan di iPhone + GitHub Pages
-  // core biasa butuh SharedArrayBuffer, makanya selalu gagal import di Safari
   const bases = [
     'https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.12.10/dist/umd',
     'https://unpkg.com/@ffmpeg/core-st@0.12.10/dist/umd'
   ];
-
   let lastError = null;
   for (const base of bases) {
     try {
-      await ffmpeg.load({
-        coreURL: `${base}/ffmpeg-core.js`,
-        wasmURL: `${base}/ffmpeg-core.wasm`
-      });
+      await ffmpeg.load({ coreURL: `${base}/ffmpeg-core.js`, wasmURL: `${base}/ffmpeg-core.wasm` });
       loaded = true;
       return;
     } catch (e) {
@@ -172,12 +162,10 @@ exportBtn.addEventListener('click', async () => {
     tempInputName = inputName;
     const outputName = 'tama-hd-output.mp4';
     await ffmpeg.writeFile(inputName, new Uint8Array(await selectedFile.arrayBuffer()));
-
     const resolution = $('resolution').value;
     const fpsChoice = $('fps').value;
     const quality = $('quality').value;
     const crf = quality === 'max' ? '14' : quality === 'balanced' ? '19' : '16';
-
     const dimensions = resolution === '4k' ? '2160:3840' : '1080:1920';
     const filters = [];
     if (resolution === 'source') {
@@ -189,24 +177,7 @@ exportBtn.addEventListener('click', async () => {
     }
     filters.push('setsar=1');
     const fpsArgs = fpsChoice === 'source' ? [] : ['-r', fpsChoice];
-    const args = [
-      '-i', inputName,
-      '-map', '0:v:0',
-      '-map', '0:a:0?',
-      '-vf', filters.join(','),
-      ...fpsArgs,
-      '-c:v', 'libx264',
-      '-preset', 'veryfast',
-      '-crf', crf,
-      '-profile:v', 'high',
-      '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac',
-      '-b:a', '192k',
-      '-ar', '48000',
-      '-movflags', '+faststart',
-      '-metadata', 'title=Tama HD Studio',
-      '-y', outputName
-    ];
+    const args = ['-i', inputName, '-map', '0:v:0', '-map', '0:a:0?', '-vf', filters.join(','), ...fpsArgs, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', crf, '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-metadata', 'title=Tama HD Studio', '-y', outputName];
     setProgress(0.15, 'Sedang memproses video…');
     await ffmpeg.exec(args);
     setProgress(0.97, 'Menyiapkan file hasil…');
@@ -222,7 +193,7 @@ exportBtn.addEventListener('click', async () => {
     console.error(err);
     $('progressWrap').classList.remove('hidden');
     $('progressLabel').textContent = 'Ekspor gagal';
-    $('progressHint').textContent = 'Coba browser terbaru, ruang penyimpanan cukup, atau ekspor 1080p. Pada iPhone, proses 4K dapat membutuhkan memori besar.';
+    $('progressHint').textContent = 'Coba browser terbaru, ruang penyimpanan cukup, atau ekspor 1080p.';
     alert(`Ekspor gagal: ${err?.message || err}. Coba lagi atau pilih 1080p.`);
   } finally {
     if (tempInputName) { try { await ffmpeg.deleteFile(tempInputName); } catch {} }
@@ -231,7 +202,3 @@ exportBtn.addEventListener('click', async () => {
     exportBtn.innerHTML = '<span>✦</span> OPTIMALKAN & EKSPOR VIDEO';
   }
 });
-
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}));
-}
