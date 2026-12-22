@@ -11,14 +11,14 @@
     <title>Tama HD Uploader</title>
   </head>
   <body>
-    <div id="app"><main style="max-width:680px;margin:12vh auto;padding:24px;font:16px system-ui;color:#e8ecff;background:#090b12;border-radius:18px"><h1 style="margin-top:0">Tama HD Studio</h1><p id="boot-status">Memuat aplikasi…</p><p id="boot-error" style="color:#ff8a8a;font-size:13px;line-height:1.6"></p><noscript>Aplikasi memerlukan JavaScript.</noscript></main></div>
+    <div id="app"><main style="max-width:680px;margin:12vh auto;padding:24px;font:16px system-ui;color:#e8ecff;background:#090b12;border-radius:18px"><h1 style="margin-top:0">Tama HD Studio</h1><p id="boot-status">Memuat aplikasi…</p><p id="boot-error" style="color:#ff8a8a;font-size:13px;line-height:1.6"></p></main></div>
     <script>
-      // Biar ketahuan error aslinya apa, bukan cuma "gagal dimuat"
       window.addEventListener('error', function (e) {
         var el = document.getElementById('boot-error');
-        if (el) el.textContent = 'Error: ' + (e.message || 'Gagal load file. Cek GitHub Actions sudah sukses belum.');
+        if (el) el.textContent = 'Error: ' + (e.message || 'File JS gagal dimuat');
       });
     </script>
-    <script type="module" src="/src/main.js"></script>
+    <!-- FIX: harus ./ bukan / , biar nyari di folder Tama-HD-Uploader -->
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
